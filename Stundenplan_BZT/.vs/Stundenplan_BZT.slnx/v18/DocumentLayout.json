@@ -1,0 +1,88 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Temp\\Elmedin_Pajaziti_KT13_KT25_28_Pruefung\\Stundenplan_BZT\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{4E7CC262-0864-41E1-9292-41D6D2ACD983}|Stundenplan_BZT.csproj|c:\\temp\\elmedin_pajaziti_kt13_kt25_28_pruefung\\stundenplan_bzt\\components\\pages\\pages\\stundenplan.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{4E7CC262-0864-41E1-9292-41D6D2ACD983}|Stundenplan_BZT.csproj|solutionrelative:components\\pages\\pages\\stundenplan.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4E7CC262-0864-41E1-9292-41D6D2ACD983}|Stundenplan_BZT.csproj|c:\\temp\\elmedin_pajaziti_kt13_kt25_28_pruefung\\stundenplan_bzt\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{4E7CC262-0864-41E1-9292-41D6D2ACD983}|Stundenplan_BZT.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4E7CC262-0864-41E1-9292-41D6D2ACD983}|Stundenplan_BZT.csproj|c:\\temp\\elmedin_pajaziti_kt13_kt25_28_pruefung\\stundenplan_bzt\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4E7CC262-0864-41E1-9292-41D6D2ACD983}|Stundenplan_BZT.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4E7CC262-0864-41E1-9292-41D6D2ACD983}|Stundenplan_BZT.csproj|c:\\temp\\elmedin_pajaziti_kt13_kt25_28_pruefung\\stundenplan_bzt\\models\\stundenplandbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4E7CC262-0864-41E1-9292-41D6D2ACD983}|Stundenplan_BZT.csproj|solutionrelative:models\\stundenplandbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Stundenplan.razor",
+              "DocumentMoniker": "C:\\Temp\\Elmedin_Pajaziti_KT13_KT25_28_Pruefung\\Stundenplan_BZT\\Components\\Pages\\Pages\\Stundenplan.razor",
+              "RelativeDocumentMoniker": "Components\\Pages\\Pages\\Stundenplan.razor",
+              "ToolTip": "C:\\Temp\\Elmedin_Pajaziti_KT13_KT25_28_Pruefung\\Stundenplan_BZT\\Components\\Pages\\Pages\\Stundenplan.razor",
+              "RelativeToolTip": "Components\\Pages\\Pages\\Stundenplan.razor",
+              "ViewState": "AgIAADEBAAAAAAAAAAAowEgBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-12-17T18:06:18.077Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "C:\\Temp\\Elmedin_Pajaziti_KT13_KT25_28_Pruefung\\Stundenplan_BZT\\appsettings.json",
+              "RelativeDocumentMoniker": "appsettings.json",
+              "ToolTip": "C:\\Temp\\Elmedin_Pajaziti_KT13_KT25_28_Pruefung\\Stundenplan_BZT\\appsettings.json",
+              "RelativeToolTip": "appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-12-17T18:04:45.118Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Temp\\Elmedin_Pajaziti_KT13_KT25_28_Pruefung\\Stundenplan_BZT\\Program.cs",
+              "RelativeDocumentMoniker": "Program.cs",
+              "ToolTip": "C:\\Temp\\Elmedin_Pajaziti_KT13_KT25_28_Pruefung\\Stundenplan_BZT\\Program.cs",
+              "RelativeToolTip": "Program.cs",
+              "ViewState": "AgIAACEAAAAAAAAAAAAawAQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-17T18:00:04.855Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "StundenplanDbContext.cs",
+              "DocumentMoniker": "C:\\Temp\\Elmedin_Pajaziti_KT13_KT25_28_Pruefung\\Stundenplan_BZT\\Models\\StundenplanDbContext.cs",
+              "RelativeDocumentMoniker": "Models\\StundenplanDbContext.cs",
+              "ToolTip": "C:\\Temp\\Elmedin_Pajaziti_KT13_KT25_28_Pruefung\\Stundenplan_BZT\\Models\\StundenplanDbContext.cs",
+              "RelativeToolTip": "Models\\StundenplanDbContext.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-17T17:59:12.726Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

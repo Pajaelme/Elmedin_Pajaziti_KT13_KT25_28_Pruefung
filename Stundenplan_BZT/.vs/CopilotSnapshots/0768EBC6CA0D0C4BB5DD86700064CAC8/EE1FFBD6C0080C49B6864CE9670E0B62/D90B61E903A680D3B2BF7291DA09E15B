@@ -1,0 +1,44 @@
+﻿@page "/stundenplan"
+@using Stundenplan_BZT.Models
+@using Microsoft.EntityFrameworkCore
+@inject StundenplanDbContext Db
+
+<h3>Stundenplan</h3>
+
+@if (eintraege == null)
+{
+    <p>Lade...</p>
+}
+else if (!eintraege.Any())
+{
+    <p>Keine Einträge gefunden.</p>
+}
+else
+{
+    <ul>
+        @foreach (var e in eintraege)
+        {
+            <li>
+                @e.Datum.ToString("dd.MM.yyyy")
+                @e.UhrzeitVon-@e.UhrzeitBis
+                | LehrerID: @e.LehrerId
+                | ZimmerID: @e.SchulzimmerId
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private List<StundenplanEintrag> eintraege = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        eintraege = await Db.StundenplanEintrags
+            .AsNoTracking()
+            .OrderBy(x => x.Datum)
+            .ThenBy(x => x.UhrzeitVon)
+            .Take(20)
+            .ToListAsync();
+    }
+}
+

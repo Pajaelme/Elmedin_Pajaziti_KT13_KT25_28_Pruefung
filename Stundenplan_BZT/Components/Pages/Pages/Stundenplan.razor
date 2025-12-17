@@ -1,0 +1,328 @@
+﻿@page "/stundenplan"
+@using Stundenplan_BZT.Models
+@using Microsoft.EntityFrameworkCore
+@inject StundenplanDbContext Db
+
+<h3>Stundenplan (CRUD)</h3>
+
+<div class="mb-3 d-flex gap-2">
+    <button class="btn btn-primary" @onclick="NewEntry">Neuen Eintrag erstellen</button>
+
+    @if (isEditing)
+    {
+        <span class="badge text-bg-info align-self-center">
+            @((editingId == 0) ? "Neuer Eintrag" : $"Bearbeiten: ID {editingId}")
+        </span>
+    }
+</div>
+
+@if (isLoading)
+{
+    <p>Lade...</p>
+}
+else if (eintraege.Count == 0)
+{
+    <p>Keine Einträge gefunden.</p>
+}
+else
+{
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Datum</th>
+                <th>Von</th>
+                <th>Bis</th>
+                <th>Klasse</th>
+                <th>Lehrer</th>
+                <th>Zimmer</th>
+                <th class="text-end">Aktionen</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var e in eintraege)
+            {
+                <tr>
+                    <td>@e.Datum.ToString("dd.MM.yyyy")</td>
+                    <td>@FormatTime(e.UhrzeitVon)</td>
+                    <td>@FormatTime(e.UhrzeitBis)</td>
+
+                    <td>@(e.Klasse?.KlassenCode ?? "-")</td>
+                    <td>@(e.Lehrer?.Name ?? "-")</td>
+                    <td>@(e.Schulzimmer?.ZimmerCode ?? "-")</td>
+
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-secondary me-1"
+                                @onclick="() => EditEntry(e.EintragId)">
+                            Bearbeiten
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger"
+                                @onclick="() => DeleteEntry(e.EintragId)">
+                            Löschen
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (isEditing)
+{
+    <div class="card mt-3">
+        <div class="card-body">
+            <h5 class="card-title">@((editingId == 0) ? "Neuen Eintrag erstellen" : "Eintrag bearbeiten")</h5>
+
+            <div class="mb-3">
+                <label class="form-label">Datum</label>
+                <input class="form-control"
+                       type="date"
+                       @bind-value="datum"
+                       @bind-value:format="yyyy-MM-dd" />
+            </div>
+
+            <div class="mb-3 row">
+                <div class="col">
+                    <label class="form-label">Uhrzeit von</label>
+                    <input class="form-control"
+                           type="time"
+                           @bind-value="uhrzeitVon"
+                           @bind-value:format="HH:mm" />
+                </div>
+                <div class="col">
+                    <label class="form-label">Uhrzeit bis</label>
+                    <input class="form-control"
+                           type="time"
+                           @bind-value="uhrzeitBis"
+                           @bind-value:format="HH:mm" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Klasse</label>
+                <select class="form-select" @bind="selectedKlasseId">
+                    <option value="0">-- wählen --</option>
+                    @foreach (var k in klassen)
+                    {
+                        <option value="@k.KlasseId">@k.KlassenCode</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Lehrer</label>
+                <select class="form-select" @bind="selectedLehrerId">
+                    <option value="0">-- wählen --</option>
+                    @foreach (var l in lehrer)
+                    {
+                        <option value="@l.LehrerId">@l.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Schulzimmer</label>
+                <select class="form-select" @bind="selectedZimmerId">
+                    <option value="0">-- wählen --</option>
+                    @foreach (var z in zimmer)
+                    {
+                        <option value="@z.SchulzimmerId">@z.ZimmerCode</option>
+                    }
+                </select>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-success" @onclick="Save" disabled="@isSaving">
+                    @(isSaving ? "Speichert..." : "Speichern")
+                </button>
+                <button class="btn btn-secondary" @onclick="Cancel" disabled="@isSaving">Abbrechen</button>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="alert alert-danger mt-3">@errorMessage</div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private List<StundenplanEintrag> eintraege = new();
+    private List<Lehrer> lehrer = new();
+    private List<Klasse> klassen = new();
+    private List<Schulzimmer> zimmer = new();
+
+    private bool isLoading = true;
+    private bool isSaving = false;
+
+    private bool isEditing = false;
+    private int editingId = 0; // 0 == new
+
+    // ✅ Stark typisierte Inputs (passt zu DateOnly/TimeOnly in EF)
+    private DateOnly datum = DateOnly.FromDateTime(DateTime.Today);
+    private TimeOnly uhrzeitVon = new(8, 15);
+    private TimeOnly uhrzeitBis = new(9, 55);
+
+    private int selectedLehrerId = 0;
+    private int selectedKlasseId = 0;
+    private int selectedZimmerId = 0;
+
+    private string errorMessage = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        isLoading = false;
+    }
+
+    private async Task LoadData()
+    {
+        lehrer = await Db.Lehrers.AsNoTracking().OrderBy(l => l.Name).ToListAsync();
+        klassen = await Db.Klasses.AsNoTracking().OrderBy(k => k.KlassenCode).ToListAsync();
+        zimmer = await Db.Schulzimmers.AsNoTracking().OrderBy(z => z.ZimmerCode).ToListAsync();
+
+        eintraege = await Db.StundenplanEintrags
+            .AsNoTracking()
+            .Include(e => e.Lehrer)
+            .Include(e => e.Klasse)
+            .Include(e => e.Schulzimmer)
+            .OrderBy(e => e.Datum)
+            .ThenBy(e => e.UhrzeitVon)
+            .ToListAsync();
+    }
+
+    private void NewEntry()
+    {
+        errorMessage = "";
+        isEditing = true;
+        editingId = 0;
+
+        datum = DateOnly.FromDateTime(DateTime.Today);
+        uhrzeitVon = new TimeOnly(8, 15);
+        uhrzeitBis = new TimeOnly(9, 55);
+
+        selectedLehrerId = lehrer.FirstOrDefault()?.LehrerId ?? 0;
+        selectedKlasseId = klassen.FirstOrDefault()?.KlasseId ?? 0;
+        selectedZimmerId = zimmer.FirstOrDefault()?.SchulzimmerId ?? 0;
+    }
+
+    private async Task EditEntry(int id)
+    {
+        errorMessage = "";
+
+        var e = await Db.StundenplanEintrags.AsNoTracking().FirstOrDefaultAsync(x => x.EintragId == id);
+        if (e == null) return;
+
+        isEditing = true;
+        editingId = id;
+
+        datum = e.Datum;
+
+        // ✅ falls UhrzeitVon/Bis bei dir nullable sind, nimm Defaultwerte
+        uhrzeitVon = (e.UhrzeitVon is null) ? new TimeOnly(8, 15) : e.UhrzeitVon.Value;
+        uhrzeitBis = (e.UhrzeitBis is null) ? new TimeOnly(9, 55) : e.UhrzeitBis.Value;
+
+        selectedLehrerId = e.LehrerId;
+        selectedKlasseId = e.KlasseId;
+        selectedZimmerId = e.SchulzimmerId;
+    }
+
+    private async Task Save()
+    {
+        if (isSaving) return;
+
+        errorMessage = "";
+
+        if (selectedKlasseId == 0 || selectedLehrerId == 0 || selectedZimmerId == 0)
+        {
+            errorMessage = "Bitte Klasse, Lehrer und Zimmer auswählen.";
+            return;
+        }
+
+        if (uhrzeitBis <= uhrzeitVon)
+        {
+            errorMessage = "Endzeit muss nach Startzeit liegen.";
+            return;
+        }
+
+        isSaving = true;
+
+        try
+        {
+            if (editingId == 0)
+            {
+                var neu = new StundenplanEintrag
+                {
+                    Datum = datum,
+                    UhrzeitVon = uhrzeitVon,
+                    UhrzeitBis = uhrzeitBis,
+                    LehrerId = selectedLehrerId,
+                    KlasseId = selectedKlasseId,
+                    SchulzimmerId = selectedZimmerId
+                };
+
+                Db.StundenplanEintrags.Add(neu);
+            }
+            else
+            {
+                var bestehend = await Db.StundenplanEintrags.FirstOrDefaultAsync(x => x.EintragId == editingId);
+                if (bestehend == null)
+                {
+                    errorMessage = "Eintrag nicht gefunden.";
+                    return;
+                }
+
+                bestehend.Datum = datum;
+                bestehend.UhrzeitVon = uhrzeitVon;
+                bestehend.UhrzeitBis = uhrzeitBis;
+                bestehend.LehrerId = selectedLehrerId;
+                bestehend.KlasseId = selectedKlasseId;
+                bestehend.SchulzimmerId = selectedZimmerId;
+            }
+
+            await Db.SaveChangesAsync();
+
+            isEditing = false;
+            editingId = 0;
+
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Speichern fehlgeschlagen: {ex.Message}";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void Cancel()
+    {
+        isEditing = false;
+        editingId = 0;
+        errorMessage = "";
+    }
+
+    private async Task DeleteEntry(int id)
+    {
+        errorMessage = "";
+
+        try
+        {
+            var e = await Db.StundenplanEintrags.FirstOrDefaultAsync(x => x.EintragId == id);
+            if (e == null) return;
+
+            Db.StundenplanEintrags.Remove(e);
+            await Db.SaveChangesAsync();
+
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Löschen fehlgeschlagen: {ex.Message}";
+        }
+    }
+
+    // ✅ Helfer: funktioniert für TimeOnly und TimeOnly?
+    private static string FormatTime(TimeOnly? t) => t?.ToString("HH:mm") ?? "-";
+}
